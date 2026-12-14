@@ -3,7 +3,7 @@ import { mulaiSinkronOtomatis } from '../lib/auto-sync';
 import { ambilSesi } from '../lib/api';
 import ErrorBoundary from './ErrorBoundary';
 import Shell from './Shell';
-import { usePathname } from './rute';
+import { Link, usePathname } from './rute';
 
 // Seluruh area aplikasi di /app berjalan sebagai satu SPA. Halaman statis untuk tiap rute
 // dibuat oleh src/pages/app/[...ruta].astro. Tiap halaman dimuat saat dibutuhkan (lazy),
@@ -21,6 +21,20 @@ const HALAMAN: Record<string, ComponentType> = {
   '/undang': lazy(() => import('../components/islands/TerimaUndangan')),
 };
 
+// Rute yang tidak dikenal tidak dialihkan diam-diam ke Beranda, supaya tautan yang salah
+// ketahuan salah dan pengguna tahu harus kembali ke mana.
+function TidakDitemukan() {
+  return (
+    <div className="kartu space-y-3">
+      <p className="font-bold">Halaman tidak ditemukan.</p>
+      <p className="text-redup">Alamat yang dibuka tidak ada di Financa. Periksa kembali tautannya, atau kembali ke Beranda.</p>
+      <Link to="/" className="tombol-utama w-full">
+        Kembali ke Beranda
+      </Link>
+    </div>
+  );
+}
+
 export default function Aplikasi() {
   const pathname = usePathname();
   // Tanpa sesi, area aplikasi tidak dibuka. Pengguna dikirim ke landing page.
@@ -37,7 +51,7 @@ export default function Aplikasi() {
 
   if (!sudahMasuk) return null;
 
-  const Halaman = HALAMAN[pathname] ?? HALAMAN['/'];
+  const Halaman = HALAMAN[pathname] ?? TidakDitemukan;
   return (
     <Shell>
       {/* key per rute: error di satu halaman tidak terbawa ke halaman lain. */}

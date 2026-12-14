@@ -1,0 +1,15 @@
+---
+import App from '../layouts/App.astro';
+
+// Halaman ini dibangun Astro menjadi dist/404.html dan disajikan nginx lewat error_page 404
+// (lihat nginx.conf), supaya alamat yang salah tidak menampilkan halaman 404 bawaan nginx.
+---
+
+<App judul="Halaman tidak ditemukan" polos>
+  <div class="kartu space-y-3">
+    <img src="/ikon.svg" alt="" width="40" height="40" class="size-10 rounded-xl" />
+    <p class="font-bold">Halaman tidak ditemukan.</p>
+    <p class="text-redup">Alamat yang dibuka tidak ada di Financa. Periksa kembali tautannya, atau kembali ke beranda.</p>
+    <a href="/" class="tombol-utama w-full">Kembali ke beranda</a>
+  </div>
+</App>

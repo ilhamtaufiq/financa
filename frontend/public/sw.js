@@ -1,8 +1,8 @@
 /* Service worker Financa: app-shell offline-first.
  * Respons API TIDAK di-cache. Data offline ada di IndexedDB (Dexie), dan cache HTTP
  * akan tertinggal antar sesi di perangkat yang sama. */
-const VERSI = 'financa-v5';
-const APP_SHELL = ['/', '/app', '/app/transaksi', '/app/transaksi/baru', '/app/laporan', '/app/pengaturan', '/daftar', '/masuk', '/offline', '/manifest.webmanifest', '/ikon.svg'];
+const VERSI = 'financa-v6';
+const APP_SHELL = ['/', '/app', '/app/transaksi', '/app/transaksi/baru', '/app/laporan', '/app/anggota', '/app/undang', '/app/pengaturan', '/daftar', '/masuk', '/offline', '/manifest.webmanifest', '/ikon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

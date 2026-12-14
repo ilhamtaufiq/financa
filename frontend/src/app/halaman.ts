@@ -16,6 +16,8 @@ export const HALAMAN: Halaman[] = [
   { ruta: 'laporan', judul: 'Laporan' },
   { ruta: 'prakiraan', judul: 'Prakiraan' },
   { ruta: 'draf', judul: 'Tinjau email' },
+  { ruta: 'anggota', judul: 'Anggota' },
+  { ruta: 'undang', judul: 'Undangan' },
   { ruta: 'pengaturan', judul: 'Pengaturan' },
 ];
 
