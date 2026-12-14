@@ -35,7 +35,7 @@ function Ikon({ path, className, stroke = 2 }: { path: string; className: string
 
 export default function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const judul = JUDUL[pathname] ?? 'Financa';
+  const judul = JUDUL[pathname] ?? 'Tidak ditemukan';
 
   // Judul tab mengikuti halaman aktif, dengan format yang sama seperti di HTML statis: "Financa - Laporan".
   useEffect(() => {

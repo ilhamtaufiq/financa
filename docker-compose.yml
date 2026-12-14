@@ -37,6 +37,7 @@ services:
       DATABASE_URL: mysql://financa:${MYSQL_PASSWORD}@db:3306/financa
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       FRONTEND_RESET_URL: ${FRONTEND_RESET_URL:-http://localhost:8080/reset}
+      FRONTEND_UNDANGAN_URL: ${FRONTEND_UNDANGAN_URL:-http://localhost:8080/app/undang}
       SMTP_URL: ${SMTP_URL:-}
       SMTP_DARI: ${SMTP_DARI:-noreply@financa.local}
       # Integrasi Gmail. Kosongkan semua untuk mematikan fitur ini.
