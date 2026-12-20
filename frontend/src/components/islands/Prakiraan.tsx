@@ -143,7 +143,9 @@ export default function Prakiraan() {
   const p = data.prakiraan;
   const cukupData = p.sampelBulan > 0;
 
-  // Nilai utama dan perubahan persen untuk tiap mode. Pengeluaran dibalik: naik = buruk = negatif.
+  // Nilai utama dan perubahan persen untuk tiap mode. Badge persen memakai tanda "baik":
+  // positif berarti membaik. Untuk pengeluaran tandanya dibalik (turun = baik), tetapi
+  // besar persen tetap dihitung terhadap rata-rata, bukan terhadap proyeksi.
   const utama =
     mode === 'pertumbuhan'
       ? {
@@ -151,6 +153,7 @@ export default function Prakiraan() {
           teks: 'Perkiraan saldo akhir bulan',
           delta: persen(p.proyeksiSaldoAkhir, data.saldoSekarang),
           pembanding: 'dibanding saldo sekarang',
+          kartuKiri: { label: 'Rata-rata selisih', nilai: p.rataMasuk - p.rataKeluar },
         }
       : mode === 'pemasukan'
         ? {
@@ -158,13 +161,19 @@ export default function Prakiraan() {
             teks: 'Perkiraan pemasukan bulan ini',
             delta: persen(p.proyeksiMasuk, p.rataMasuk),
             pembanding: `dibanding rata-rata ${p.sampelBulan} bulan`,
+            kartuKiri: { label: 'Rata-rata masuk', nilai: p.rataMasuk },
           }
         : {
             nilai: p.proyeksiKeluar,
             teks: 'Perkiraan pengeluaran bulan ini',
-            delta: persen(p.rataKeluar, p.proyeksiKeluar),
+            delta: -persen(p.proyeksiKeluar, p.rataKeluar),
             pembanding: `dibanding rata-rata ${p.sampelBulan} bulan`,
+            kartuKiri: { label: 'Rata-rata keluar', nilai: p.rataKeluar },
           };
+
+  // Status mengikuti arus kas proyeksi, bukan tab yang sedang dibuka. Satu bulan
+  // catatan belum cukup untuk menyatakan aman atau perlu perhatian.
+  const status = p.sampelBulan < 2 ? 'Data masih sedikit' : p.proyeksiSelisih >= 0 ? 'Aman' : 'Perhatian';
 
   const maks = Math.max(1, ...data.batang.map((b) => Math.abs(b.nilai)));
 
@@ -183,8 +192,8 @@ export default function Prakiraan() {
               </svg>
             </span>
             <div>
-              <p className="text-sm text-redup">Rata-rata keluar</p>
-              <p className="text-lg font-bold tabular-nums">{rupiah(p.rataKeluar)}</p>
+              <p className="text-sm text-redup">{utama.kartuKiri.label}</p>
+              <p className="text-lg font-bold tabular-nums">{rupiah(utama.kartuKiri.nilai)}</p>
               <p className="text-xs text-redup">per bulan</p>
             </div>
           </div>
@@ -197,9 +206,7 @@ export default function Prakiraan() {
                 </svg>
               </span>
               {cukupData && (
-                <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-[#005319]">
-                  {utama.delta >= 0 ? 'Aman' : 'Perhatian'}
-                </span>
+                <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-[#005319]">{status}</span>
               )}
             </div>
             <div>
@@ -227,19 +234,22 @@ export default function Prakiraan() {
           {data.batang.map((b) => {
             const tinggi = Math.max(4, (Math.abs(b.nilai) / maks) * 100);
             return (
-              <div key={b.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
-                <div
-                  className={`w-full rounded-xl ${b.nilai < 0 ? 'bg-[#ee5a24]' : b.proyeksi ? '' : 'bg-[#8fd45f]'}`}
-                  style={{
-                    height: `${tinggi}%`,
-                    ...(b.proyeksi
-                      ? {
-                          backgroundImage: 'repeating-linear-gradient(135deg, rgba(166,63,192,0.5) 0 4px, transparent 4px 8px)',
-                          backgroundColor: 'rgba(166,63,192,0.1)',
-                        }
-                      : {}),
-                  }}
-                />
+              <div key={b.label} className="flex h-full min-w-0 flex-1 flex-col items-center gap-2">
+                {/* Pembungkus flex-1 memberi tinggi pasti, supaya tinggi batang dalam persen terhitung. */}
+                <div className="flex w-full flex-1 items-end">
+                  <div
+                    className={`w-full rounded-xl ${b.nilai < 0 ? 'bg-[#ee5a24]' : b.proyeksi ? '' : 'bg-[#8fd45f]'}`}
+                    style={{
+                      height: `${tinggi}%`,
+                      ...(b.proyeksi
+                        ? {
+                            backgroundImage: 'repeating-linear-gradient(135deg, rgba(166,63,192,0.5) 0 4px, transparent 4px 8px)',
+                            backgroundColor: 'rgba(166,63,192,0.1)',
+                          }
+                        : {}),
+                    }}
+                  />
+                </div>
                 <span className="text-xs text-redup">{b.label}</span>
               </div>
             );
@@ -260,7 +270,10 @@ export default function Prakiraan() {
           <div><dt className="text-redup">Saldo sekarang</dt><dd className="font-bold tabular-nums">{rupiah(data.saldoSekarang)}</dd></div>
           <div><dt className="text-redup">Aktual bulan ini</dt><dd className="font-bold tabular-nums">{rupiah(p.aktualMasuk - p.aktualKeluar)}</dd></div>
         </dl>
-        <p className="text-xs text-redup">Ini perkiraan dari pola catatan, bukan ramalan. Transfer antar rekening tidak dihitung.</p>
+        <p className="text-xs text-redup">
+          Ini perkiraan dari pola catatan, bukan ramalan. Transfer antar rekening tidak dihitung.
+          {p.sampelBulan === 1 && ' Dasar rata-ratanya baru satu bulan catatan, jadi angkanya masih kasar.'}
+        </p>
       </InsetCard>
     </section>
   );
